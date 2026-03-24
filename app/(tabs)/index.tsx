@@ -1,98 +1,88 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { IMAGES } from '../../assets/images/img'; 
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React from 'react';
+import { StyleSheet, View, Text, ScrollView, TouchableOpacity, Image, Dimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-export default function HomeScreen() {
+import { Montserrat_700Bold, useFonts } from '@expo-google-fonts/montserrat';
+
+const { height } = Dimensions.get('window');
+
+export default function Home() {
+  let [fontsLoaded] = useFonts({ Montserrat_700Bold });
+  if (!fontsLoaded) return null;
+
+  const listaProdutos = [
+    { id: 1, txt: 'BOLO FESTA', img: IMAGES.BANNER_PRINCIPAL },
+    { id: 2, txt: 'BRIGADEIRO', img: IMAGES.DOCE_GOURMET },
+    { id: 3, txt: 'KIT KAT',    img: IMAGES.SALGADO_FESTA },
+    { id: 4, txt: 'DOCES',      img: IMAGES.LOGO_KR },
+    { id: 5, txt: 'ESPECIAL',   img: IMAGES.BANNER_PRINCIPAL },
+    { id: 6, txt: 'GOURMET',    img: IMAGES.DOCE_GOURMET },
+  ];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.mainContainer}>
+      
+      {/* 1. CONTAINER SUPERIOR (ESTÁTICO - 30%) */}
+      <View style={styles.topContainer}>
+        <Image source={IMAGES.BANNER_PRINCIPAL} style={styles.bannerImage} resizeMode="cover" />
+        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.8)']} style={styles.overlay}>
+          <Text style={styles.brandTitle}>Harmonia Gourmet</Text>
+          <View style={styles.titleUnderline} />
+        </LinearGradient>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* 2. CONTAINER INFERIOR (70% - COM EFEITO DE ROLAGEM / SCROLL) */}
+      <View style={styles.bottomContainer}>
+        
+        {/* O ScrollView abaixo é que cria a barra de rolagem */}
+        <ScrollView 
+          contentContainerStyle={styles.grid} 
+          showsVerticalScrollIndicator={true}
+        >
+          {listaProdutos.map((item) => (
+            <TouchableOpacity key={item.id} style={styles.squareTagWrapper}>
+              <LinearGradient colors={['#fc9c1f','#d38826', '#f4b562','#f8ce98', '#B22222']} style={styles.gradientTag}>
+                <View style={styles.circleInternal}>
+                  <Image source={item.img} style={styles.productImg} resizeMode="cover" />
+                </View>
+                <Text style={styles.tagText}>{item.txt}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+      </View>
+
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  mainContainer: { flex: 1, backgroundColor: '#F9F7F2' },
+  topContainer: { height: height * 0.30, width: '100%' },
+  bannerImage: { width: '100%', height: '100%' },
+  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center' },
+  brandTitle: { color: '#FFF', fontSize: 26, fontWeight: 'bold', letterSpacing: 4, fontFamily: 'Montserrat_700Bold' },
+  titleUnderline: { height: 2, width: 60, backgroundColor: '#FFF', marginTop: 10 },
+
+  // Estilos da parte de baixo (70%)
+  bottomContainer: { 
+    height: height * 0.70, 
+    marginTop: 300, 
+    paddingHorizontal: 15 
+    
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  grid: { 
+    flexDirection: 'row', 
+    flexWrap: 'wrap', 
+    justifyContent: 'space-between', 
+    paddingBottom: 50 // Espaço extra para conseguir rolar até o fim
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  squareTagWrapper: { width: '31%', aspectRatio: 1, marginBottom: 20 },
+  gradientTag: { flex: 1, borderRadius: 20, justifyContent: 'center', alignItems: 'center', padding: 5 },
+  circleInternal: { width: '60%', aspectRatio: 1, borderRadius: 300, backgroundColor: '#f99090', overflow: 'hidden' },
+  productImg: { width: '100%', height: '100%' },
+  tagText: { color: '#FFF', fontSize: 10, fontWeight: 'bold', marginTop: 5, textAlign: 'center' }
 });
